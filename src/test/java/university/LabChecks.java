@@ -39,9 +39,12 @@ public final class LabChecks {
         rejects(() -> university.assignCourse(1001, 900));
         rejects(() -> university.assignCourse(2001, 102));
         require(lecturer.getCourses().size() == 2, "course assignment changes were atomic");
-        rejects(() -> university.addCourse(new Course(102, "Дубль", 2)));
-        require(lecturer.getCourses().stream().anyMatch(course -> course.getId() == 102 && course.getWeeklyHours() == 3),
-                "unique ID retained the original course");
+        rejects(() -> university.addCourse(new Course(101, "Дубль", 2)));
+        university.assignCourse(1002, 101);
+        Lecturer anotherLecturer = (Lecturer) university.findResearchAssociate(1002);
+        require(anotherLecturer.getCourses().stream().anyMatch(course -> course.getId() == 101
+                && course.getName().equals("UML-моделирование") && course.getWeeklyHours() == 4),
+                "the catalog retained the original course after rejecting a duplicate ID");
 
         System.out.println("Проверки пройдены. Java " + Runtime.version());
     }

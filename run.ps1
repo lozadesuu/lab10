@@ -35,6 +35,8 @@ if ($Verify) {
 $tempRoot = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).ProviderPath
 $classDirectory = Join-Path $tempRoot ('university-is-lab10-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $classDirectory | Out-Null
+$inputEncoding = $null
+$outputEncoding = $null
 try {
     Write-Output "Компилятор: $javacVersion"
     & $javac --release 21 -encoding UTF-8 -d $classDirectory @($sources.FullName)
@@ -42,6 +44,16 @@ try {
         throw "Компиляция завершилась с кодом $LASTEXITCODE."
     }
     Write-Output 'Компиляция для Java 21 завершилась успешно.'
+
+    $utf8 = [Text.UTF8Encoding]::new($false)
+    if (-not [Console]::IsInputRedirected) {
+        $inputEncoding = [Console]::InputEncoding
+        [Console]::InputEncoding = $utf8
+    }
+    if (-not [Console]::IsOutputRedirected) {
+        $outputEncoding = [Console]::OutputEncoding
+        [Console]::OutputEncoding = $utf8
+    }
 
     $application = @(switch ($PSCmdlet.ParameterSetName) {
         'Verify' { 'university.LabChecks' }
@@ -53,6 +65,8 @@ try {
         throw "JVM завершилась с кодом $LASTEXITCODE."
     }
 } finally {
+    if ($inputEncoding) { [Console]::InputEncoding = $inputEncoding }
+    if ($outputEncoding) { [Console]::OutputEncoding = $outputEncoding }
     $resolvedDirectory = (Resolve-Path -LiteralPath $classDirectory).ProviderPath
     if ((Split-Path -LiteralPath $resolvedDirectory) -eq $tempRoot -and
             (Split-Path -Leaf $resolvedDirectory) -match '^university-is-lab10-[a-f0-9]{32}$') {
