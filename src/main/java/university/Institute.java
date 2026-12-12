@@ -1,12 +1,17 @@
 package university;
 
-import java.util.*;
+public final class Institute {
+    private final String code;
+    private final String name;
+    private final String address;
 
-public class Institute {
+    Institute(String code, String name, String address) {
+        this.code = code;
+        this.name = name;
+        this.address = address;
+    }
 
-	Collection<ResearchAssociate> researchers;
-	private String code;
-	private String name;
-	private String address;
-
+    public String getCode() { return code; }
+    public String getName() { return name; }
+    public String getAddress() { return address; }
 }
