@@ -61,10 +61,7 @@ public final class University {
 
     public void recordParticipation(int ssNo, String projectCode, int hours) {
         ResearchAssociate employee = findResearchAssociate(ssNo);
-        Project project = projects.get(projectCode);
-        if (project == null) {
-            throw new IllegalArgumentException("Неизвестный код проекта: " + projectCode);
-        }
+        Project project = requireProject(projectCode);
         employee.putParticipation(project, hours);
     }
 
@@ -92,6 +89,14 @@ public final class University {
         if (courses.putIfAbsent(course.getId(), course) != null) {
             throw new IllegalArgumentException("Номер курса уже существует: " + course.getId());
         }
+    }
+
+    private Project requireProject(String projectCode) {
+        Project project = projects.get(projectCode);
+        if (project == null) {
+            throw new IllegalArgumentException("Неизвестный код проекта: " + projectCode);
+        }
+        return project;
     }
 
     private Institute requireInstitute(String instituteCode) {
